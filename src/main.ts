@@ -1,27 +1,10 @@
+import * as THREE from 'three'
 import './style.css'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
-// 1. interface（インターフェース）で、習慣データの形を決めます。
-//    Habit型のデータには、次の4つの値が必ず必要になります。
-interface Habit {
-  id: number
-  name: string
-  points: number
-  emoji: string
-}
 
-// 2. Habit[] は「Habit型のデータを入れる配列」という意味です。
-const habits: Habit[] = [
-  { id: 1, name: '水を1杯飲む', points: 10, emoji: '💧' },
-  { id: 2, name: '10分運動する', points: 20, emoji: '🏃' },
-  { id: 3, name: '本を5ページ読む', points: 15, emoji: '📖' },
-]
-
-// 3. let は、あとから値を変更する変数に使います。
-let totalPoints: number = 0
-let completedCount: number = 0
 
 // HTML要素を安全に取得するための関数です。
-// 要素がなければ、そのまま処理を続けずにエラーで知らせます。
 function getElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector)
 
@@ -32,113 +15,124 @@ function getElement<T extends Element>(selector: string): T {
   return element
 }
 
-// <HTMLDivElement> を付けると、取得した要素の型が明確になります。
 const app = getElement<HTMLDivElement>('#app')
 
 app.innerHTML = `
-  <main class="container">
-    <header class="hero">
-      <p class="eyebrow">TypeScript 入門サンプル</p>
-      <h1>Habit Points</h1>
-      <p class="description">今日できた習慣をクリックして、ポイントを貯めよう。</p>
-    </header>
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">Three.js × TypeScript</p>
+      <h1>はじめての<br><span>3D Cube</span></h1>
+      <p class="description">
+        シーン、カメラ、ライト、立方体をTypeScriptで組み立てています。
+        右の立方体は毎フレーム少しずつ回転します。
+      </p>
 
-    <section class="summary" aria-label="今日の記録">
-      <div>
-        <span class="summary-label">合計ポイント</span>
-        <strong><span id="total-points">0</span> pt</strong>
-      </div>
-      <div>
-        <span class="summary-label">達成した習慣</span>
-        <strong><span id="completed-count">0</span> / ${habits.length}</strong>
-      </div>
+      <dl class="concepts">
+        <div>
+          <dt>Scene</dt>
+          <dd>3Dオブジェクトを置く空間</dd>
+        </div>
+        <div>
+          <dt>Camera</dt>
+          <dd>空間をどこから見るか</dd>
+        </div>
+        <div>
+          <dt>Renderer</dt>
+          <dd>映像をcanvasへ描画</dd>
+        </div>
+      </dl>
     </section>
 
-    <section>
-      <h2>今日の習慣</h2>
-      <div id="habit-list" class="habit-list"></div>
+    <section id="canvas-container" class="canvas-container" aria-label="回転する3D立方体">
+      <div class="status"><span></span> Rendering</div>
     </section>
-
-    <p id="message" class="message" aria-live="polite">
-      習慣を1つ選んでみましょう。
-    </p>
-
-    <button id="reset-button" class="reset-button" type="button">
-      記録をリセット
-    </button>
   </main>
 `
 
-const habitList = getElement<HTMLDivElement>('#habit-list')
-const totalPointsElement = getElement<HTMLSpanElement>('#total-points')
-const completedCountElement = getElement<HTMLSpanElement>('#completed-count')
-const messageElement = getElement<HTMLParagraphElement>('#message')
-const resetButton = getElement<HTMLButtonElement>('#reset-button')
+const canvasContainer = getElement<HTMLElement>('#canvas-container')
 
-// 4. 引数と戻り値にも型を書けます。
-//    この関数はHabitを受け取り、HTMLButtonElementを返します。
-function createHabitButton(habit: Habit): HTMLButtonElement {
-  const button = document.createElement('button')
+// 1. Scene（シーン）: 物体やライトを置く3D空間です。
+const scene = new THREE.Scene()
 
-  button.type = 'button'
-  button.className = 'habit-card'
-  button.dataset.habitId = String(habit.id)
-  button.innerHTML = `
-    <span class="habit-emoji" aria-hidden="true">${habit.emoji}</span>
-    <span class="habit-name">${habit.name}</span>
-    <span class="habit-points">+${habit.points} pt</span>
-  `
+// 2. Camera（カメラ）: 3D空間をどこから見るか決めます。
+// PerspectiveCamera(視野角, 縦横比, 手前の限界, 奥の限界)
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+camera.position.set(3, 2.2, 5)
+camera.lookAt(0, 0, 0)
 
-  // クリックされたら、その習慣のポイントを加算します。
-  button.addEventListener('click', () => {
-    completeHabit(habit, button)
-  })
+// 3. Renderer（レンダラー）: Sceneをcanvasへ描画します。
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFShadowMap
+renderer.domElement.setAttribute('role', 'img')
+renderer.domElement.setAttribute('aria-label', 'ゆっくり回転する緑色の3D立方体')
+canvasContainer.append(renderer.domElement)
 
-  return button
-}
+const controls = new OrbitControls(camera, renderer.domElement)
+controls.enableDamping = true
+controls.dampingFactor = 0.25
+controls.enableZoom = true
+controls.zoomSpeed = 1.5
 
-// void は「値を返さない関数」という意味です。
-function completeHabit(habit: Habit, button: HTMLButtonElement): void {
-  totalPoints += habit.points
-  completedCount += 1
+// 4. Mesh（メッシュ）= 形状（Geometry）+ 表面（Material）です。
+const geometry = new THREE.SphereGeometry(1.2,32,32)
 
-  button.disabled = true
-  button.classList.add('is-completed')
-  button.querySelector<HTMLSpanElement>('.habit-points')!.textContent = '達成 ✓'
-
-  updateSummary()
-  messageElement.textContent = `「${habit.name}」を達成！ ${habit.points}ポイント獲得しました。`
-}
-
-function updateSummary(): void {
-  totalPointsElement.textContent = String(totalPoints)
-  completedCountElement.textContent = String(completedCount)
-}
-
-function resetHabits(): void {
-  totalPoints = 0
-  completedCount = 0
-  updateSummary()
-
-  // querySelectorAllで取得した複数のボタンを、forEachで1つずつ元に戻します。
-  document.querySelectorAll<HTMLButtonElement>('.habit-card').forEach((button) => {
-    const habitId = Number(button.dataset.habitId)
-    const habit = habits.find((item) => item.id === habitId)
-
-    button.disabled = false
-    button.classList.remove('is-completed')
-
-    if (habit !== undefined) {
-      button.querySelector<HTMLSpanElement>('.habit-points')!.textContent = `+${habit.points} pt`
-    }
-  })
-
-  messageElement.textContent = '記録をリセットしました。もう一度挑戦できます。'
-}
-
-// 5. 配列の各データから、習慣ボタンを1つずつ作ります。
-habits.forEach((habit) => {
-  habitList.append(createHabitButton(habit))
+const material = new THREE.MeshStandardMaterial({
+  color: 0x80ed99,
+  roughness: 0.25,
+  metalness: 0.08,
 })
+const cube = new THREE.Mesh(geometry, material)
+cube.rotation.set(0.25, 0.45, 0)
+cube.castShadow = true
+scene.add(cube)
 
-resetButton.addEventListener('click', resetHabits)
+// 輪郭線を重ねると、立方体の形が分かりやすくなります。
+const edgesGeometry = new THREE.EdgesGeometry(geometry)
+const edgesMaterial = new THREE.LineBasicMaterial({ color: 0x173f2d })
+const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial)
+cube.add(edges)
+
+// 5. Light（ライト）: MeshStandardMaterialには光が必要です。
+const ambientLight = new THREE.HemisphereLight(0xe8fff1, 0x15251d, 2.2)
+scene.add(ambientLight)
+
+const mainLight = new THREE.DirectionalLight(0xffffff, 4)
+mainLight.position.set(3, 5, 4)
+mainLight.castShadow = true
+scene.add(mainLight)
+
+// 影を受ける床を置き、立方体の位置と奥行きを見やすくします。
+const floorGeometry = new THREE.PlaneGeometry(20, 20)
+const floorMaterial = new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.18 })
+const floor = new THREE.Mesh(floorGeometry, floorMaterial)
+floor.rotation.x = -Math.PI / 2
+floor.position.y = -1.25
+floor.receiveShadow = true
+scene.add(floor)
+
+// canvasの表示サイズを親要素に合わせます。
+function resizeCanvas(): void {
+  const width = canvasContainer.clientWidth
+  const height = canvasContainer.clientHeight
+
+  camera.aspect = width / height
+  camera.updateProjectionMatrix()
+  renderer.setSize(width, height, false)
+}
+
+window.addEventListener('resize', resizeCanvas)
+resizeCanvas()
+
+// 6. Animation loop: 前のフレームからの経過時間に応じて回転させます。
+// deltaを使うと、端末のフレームレートが違っても回転速度がほぼ同じになります。
+let previousTime = performance.now()
+
+function animate(currentTime: number): void {
+
+  controls.update()
+  renderer.render(scene, camera)
+}
+
+renderer.setAnimationLoop(animate)
