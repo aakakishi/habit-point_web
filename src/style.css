@@ -1,0 +1,220 @@
+:root {
+  font-family:
+    Inter, ui-rounded, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  color: #24312b;
+  background: #f3f8f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, #dff5dc 0, transparent 34rem),
+    #f3f8f2;
+}
+
+button {
+  font: inherit;
+}
+
+.container {
+  width: min(680px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.hero {
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #398553;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 10px;
+  color: #183527;
+  font-size: clamp(2.5rem, 9vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+h2 {
+  margin-bottom: 16px;
+  font-size: 1.15rem;
+}
+
+.description {
+  margin-bottom: 0;
+  color: #66736d;
+  line-height: 1.7;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  margin-bottom: 36px;
+  border: 1px solid #dce8dd;
+  border-radius: 18px;
+  background: #dce8dd;
+  box-shadow: 0 18px 45px rgb(42 82 53 / 8%);
+}
+
+.summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 22px 24px;
+  background: rgb(255 255 255 / 86%);
+}
+
+.summary-label {
+  color: #77827d;
+  font-size: 0.82rem;
+}
+
+.summary strong {
+  color: #2c7748;
+  font-size: 1.55rem;
+}
+
+.habit-list {
+  display: grid;
+  gap: 12px;
+}
+
+.habit-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 17px 20px;
+  border: 1px solid #dce8dd;
+  border-radius: 16px;
+  color: #24312b;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(42 82 53 / 6%);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.habit-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #8bc49c;
+  box-shadow: 0 13px 28px rgb(42 82 53 / 11%);
+}
+
+.habit-card:focus-visible,
+.reset-button:focus-visible {
+  outline: 3px solid rgb(57 133 83 / 28%);
+  outline-offset: 3px;
+}
+
+.habit-emoji {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0f7ef;
+  font-size: 1.4rem;
+}
+
+.habit-name {
+  text-align: left;
+  font-weight: 750;
+}
+
+.habit-points {
+  min-width: 80px;
+  color: #398553;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.habit-card.is-completed {
+  border-color: #b8ddc2;
+  color: #66736d;
+  background: #edf7ee;
+  cursor: default;
+  opacity: 0.84;
+}
+
+.habit-card.is-completed .habit-name {
+  text-decoration: line-through;
+}
+
+.message {
+  min-height: 48px;
+  margin: 20px 0;
+  padding: 13px 16px;
+  border-radius: 12px;
+  color: #50625a;
+  background: #e7f2e6;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.reset-button {
+  width: 100%;
+  padding: 13px 18px;
+  border: 1px solid #cfdad0;
+  border-radius: 12px;
+  color: #53635b;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  border-color: #93a89a;
+  background: rgb(255 255 255 / 55%);
+}
+
+@media (max-width: 520px) {
+  .container {
+    width: min(100% - 24px, 680px);
+    padding: 40px 0;
+  }
+
+  .summary > div {
+    padding: 18px 16px;
+  }
+
+  .habit-card {
+    gap: 12px;
+    padding: 15px 14px;
+  }
+
+  .habit-emoji {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-card {
+    transition: none;
+  }
+}
